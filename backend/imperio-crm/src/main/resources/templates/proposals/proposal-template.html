@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <style>
+        @page { margin: 2cm; }
+        body { font-family: 'Helvetica', 'Arial', sans-serif; color: #333; font-size: 12pt; line-height: 1.6; }
+        .header { text-align: center; border-bottom: 3px solid #1a3a5c; padding-bottom: 20px; margin-bottom: 30px; }
+        .header h1 { color: #1a3a5c; font-size: 28pt; margin: 0; }
+        .header p { color: #666; font-size: 10pt; margin: 5px 0 0; }
+        .proposal-title { text-align: center; font-size: 20pt; color: #1a3a5c; margin-bottom: 30px; }
+        .section { margin-bottom: 25px; }
+        .section-title { font-size: 14pt; font-weight: bold; color: #1a3a5c; border-bottom: 1px solid #ddd; padding-bottom: 5px; margin-bottom: 15px; }
+        .client-info table { width: 100%; }
+        .client-info td { padding: 3px 10px; }
+        .client-info .label { font-weight: bold; width: 120px; color: #555; }
+        table.items { width: 100%; border-collapse: collapse; margin: 15px 0; }
+        table.items th { background: #1a3a5c; color: #fff; padding: 10px; text-align: left; font-size: 11pt; }
+        table.items td { padding: 10px; border-bottom: 1px solid #eee; }
+        table.items tr:nth-child(even) td { background: #f9f9f9; }
+        table.items .amount { text-align: right; }
+        .totals { text-align: right; margin-top: 10px; }
+        .totals .grand-total { font-size: 16pt; font-weight: bold; color: #1a3a5c; }
+        .terms { background: #f5f5f5; padding: 15px; border-radius: 5px; margin: 30px 0; font-size: 10pt; color: #555; }
+        .terms h3 { color: #1a3a5c; margin-top: 0; }
+        .signature-area { margin-top: 40px; }
+        .signature-area table { width: 100%; }
+        .signature-area td { width: 50%; text-align: center; padding: 20px; }
+        .signature-line { border-top: 1px solid #333; width: 80%; margin: 0 auto 5px; padding-top: 5px; }
+        .signature-label { font-size: 10pt; color: #666; }
+        .footer { text-align: center; color: #999; font-size: 8pt; margin-top: 40px; border-top: 1px solid #ddd; padding-top: 10px; }
+        .status-badge { display: inline-block; padding: 5px 15px; border-radius: 15px; font-size: 10pt; font-weight: bold; }
+        .status-DRAFT { background: #ffeeba; color: #856404; }
+        .status-SENT { background: #b8daff; color: #004085; }
+        .status-ACCEPTED { background: #c3e6cb; color: #155724; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Império CRM</h1>
+        <p>Sistema de Gestão Empresarial</p>
+    </div>
+
+    <div class="proposal-title" th:text="${proposal.title}">Título da Proposta</div>
+
+    <div style="text-align: center; margin-bottom: 20px;">
+        <span class="status-badge" th:classappend="'status-' + ${proposal.status}" th:text="${proposal.status}">DRAFT</span>
+        <span th:if="${proposal.validUntil}" style="margin-left: 15px; color: #666; font-size: 10pt;">
+            Validade: <span th:text="${#temporals.format(proposal.validUntil, 'dd/MM/yyyy')}">31/12/2025</span>
+        </span>
+    </div>
+
+    <div class="section client-info">
+        <div class="section-title">Cliente</div>
+        <table>
+            <tr th:if="${company != null}">
+                <td class="label">Empresa:</td>
+                <td th:text="${company.tradeName}">Nome da Empresa</td>
+            </tr>
+            <tr th:if="${company != null && company.document() != null}">
+                <td class="label">CNPJ:</td>
+                <td th:text="${company.document().unformatted()}">00.000.000/0000-00</td>
+            </tr>
+            <tr th:if="${person != null}">
+                <td class="label">Contato:</td>
+                <td th:text="${person.name}">Nome do Contato</td>
+            </tr>
+            <tr th:if="${company != null && company.email != null}">
+                <td class="label">E-mail:</td>
+                <td th:text="${company.email}">email@empresa.com</td>
+            </tr>
+            <tr th:if="${company != null && company.phone != null}">
+                <td class="label">Telefone:</td>
+                <td th:text="${company.phone}">(11) 99999-9999</td>
+            </tr>
+        </table>
+    </div>
+
+    <div th:if="${proposal.description}" class="section">
+        <div class="section-title">Descrição</div>
+        <p th:text="${proposal.description}" style="white-space: pre-wrap;">Descrição da proposta</p>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Itens da Proposta</div>
+        <table class="items">
+            <thead>
+                <tr>
+                    <th style="width: 50%;">Descrição</th>
+                    <th style="width: 15%;" class="amount">Quantidade</th>
+                    <th style="width: 17%;" class="amount">Valor Unit.</th>
+                    <th style="width: 18%;" class="amount">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="item : ${proposal.items}">
+                    <td th:text="${item.description}">Item description</td>
+                    <td class="amount" th:text="${#numbers.formatDecimal(item.quantity, 0, 2)}">1,00</td>
+                    <td class="amount" th:text="${#numbers.formatDecimal(item.unitPrice, 1, 2)}">R$ 0,00</td>
+                    <td class="amount" th:text="${#numbers.formatDecimal(item.total, 1, 2)}">R$ 0,00</td>
+                </tr>
+            </tbody>
+        </table>
+        <div class="totals">
+            <div class="grand-total">
+                Total: <span th:text="${#numbers.formatDecimal(proposal.totalValue, 1, 2)}">R$ 0,00</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="terms">
+        <h3>Termos e Condições</h3>
+        <p>1. Esta proposta tem validade até <span th:if="${proposal.validUntil}" th:text="${#temporals.format(proposal.validUntil, 'dd/MM/yyyy')}">data de validade</span>.</p>
+        <p>2. O pagamento deverá ser efetuado conforme acordado entre as partes.</p>
+        <p>3. Os prazos de entrega começam a contar a partir da aceitação desta proposta.</p>
+        <p>4. Qualquer alteração no escopo deverá ser formalizada em novo aditivo.</p>
+        <p>5. Caso dúvidas, entre em contato através do e-mail contato@imperiosites.com.br</p>
+    </div>
+
+    <div class="signature-area">
+        <table>
+            <tr>
+                <td>
+                    <div class="signature-line">Assinatura do Contratante</div>
+                    <div class="signature-label">Nome: _____________________________</div>
+                    <div class="signature-label">CPF/CNPJ: ________________________</div>
+                    <div class="signature-label">Data: ___/___/______</div>
+                </td>
+                <td>
+                    <div class="signature-line">Assinatura do Contratado</div>
+                    <div class="signature-label">Nome: _____________________________</div>
+                    <div class="signature-label">CPF/CNPJ: ________________________</div>
+                    <div class="signature-label">Data: ___/___/______</div>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="footer">
+        <p>Império CRM - www.imperiosites.com.br - contato@imperiosites.com.br</p>
+        <p>Documento gerado eletronicamente em <span th:text="${#temporals.format(generatedAt, 'dd/MM/yyyy HH:mm')}">01/01/2025 00:00</span></p>
+    </div>
+</body>
+</html>

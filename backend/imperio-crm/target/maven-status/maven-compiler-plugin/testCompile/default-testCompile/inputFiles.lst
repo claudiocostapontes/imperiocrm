@@ -1,0 +1,8 @@
+C:\CRM\backend\imperio-crm\src\test\java\br\com\imperiosites\crm\bootstrap\ImperioCrmApplicationTest.java
+C:\CRM\backend\imperio-crm\src\test\java\br\com\imperiosites\crm\core\usecase\AuthUseCaseTest.java
+C:\CRM\backend\imperio-crm\src\test\java\br\com\imperiosites\crm\core\usecase\CommercialIntelligenceUseCaseTest.java
+C:\CRM\backend\imperio-crm\src\test\java\br\com\imperiosites\crm\core\usecase\FinancialUseCaseTest.java
+C:\CRM\backend\imperio-crm\src\test\java\br\com\imperiosites\crm\core\usecase\PipelineUseCaseTest.java
+C:\CRM\backend\imperio-crm\src\test\java\br\com\imperiosites\crm\core\usecase\WhatsAppUseCaseTest.java
+C:\CRM\backend\imperio-crm\src\test\java\br\com\imperiosites\crm\infrastructure\persistence\repository\DealJpaRepositoryTest.java
+C:\CRM\backend\imperio-crm\src\test\java\br\com\imperiosites\crm\infrastructure\web\controller\AuthControllerIntegrationTest.java

@@ -1,0 +1,249 @@
+# =============================================================================
+# Kubernetes Deployment Configuration - Future Use
+# =============================================================================
+# This file is prepared for when the project is deployed to Kubernetes.
+# It is NOT currently used in development (Docker Compose is used instead).
+# =============================================================================
+
+# --- ConfigMap for environment variables ---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: imperio-crm-config
+  labels:
+    app: imperio-crm
+data:
+  SPRING_PROFILES_ACTIVE: "prod"
+  SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres:5432/imperio_crm"
+  SPRING_REDIS_HOST: "redis"
+  SPRING_REDIS_PORT: "6379"
+  SPRING_RABBITMQ_HOST: "rabbitmq"
+  SPRING_RABBITMQ_PORT: "5672"
+  SPRING_KAFKA_BOOTSTRAP_SERVERS: "kafka:9092"
+  APP_UPLOAD_DIR: "/app/uploads"
+
+---
+# --- Secrets (template - use with sealed-secrets or external secrets operator) ---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: imperio-crm-secrets
+  labels:
+    app: imperio-crm
+type: Opaque
+stringData:
+  # Replace with actual values or use external secrets
+  SPRING_DATASOURCE_USERNAME: "imperio"
+  SPRING_DATASOURCE_PASSWORD: "imperio@2025"
+  SPRING_RABBITMQ_USERNAME: "imperio"
+  SPRING_RABBITMQ_PASSWORD: "imperio@2025"
+
+---
+# --- Backend Deployment ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: imperio-backend
+  labels:
+    app: imperio-crm
+    component: backend
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: imperio-crm
+      component: backend
+  template:
+    metadata:
+      labels:
+        app: imperio-crm
+        component: backend
+    spec:
+      containers:
+        - name: backend
+          image: imperio-crm-backend:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: imperio-crm-config
+            - secretRef:
+                name: imperio-crm-secrets
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "250m"
+            limits:
+              memory: "1Gi"
+              cpu: "500m"
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 2
+          volumeMounts:
+            - name: uploads
+              mountPath: /app/uploads
+      volumes:
+        - name: uploads
+          persistentVolumeClaim:
+            claimName: imperio-uploads-pvc
+
+---
+# --- Backend Service ---
+apiVersion: v1
+kind: Service
+metadata:
+  name: imperio-backend
+  labels:
+    app: imperio-crm
+    component: backend
+spec:
+  type: ClusterIP
+  ports:
+    - port: 8080
+      targetPort: 8080
+      protocol: TCP
+      name: http
+  selector:
+    app: imperio-crm
+    component: backend
+
+---
+# --- Frontend Deployment ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: imperio-frontend
+  labels:
+    app: imperio-crm
+    component: frontend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: imperio-crm
+      component: frontend
+  template:
+    metadata:
+      labels:
+        app: imperio-crm
+        component: frontend
+    spec:
+      containers:
+        - name: frontend
+          image: imperio-crm-frontend:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 80
+              protocol: TCP
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "200m"
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 10
+            periodSeconds: 5
+
+---
+# --- Frontend Service ---
+apiVersion: v1
+kind: Service
+metadata:
+  name: imperio-frontend
+  labels:
+    app: imperio-crm
+    component: frontend
+spec:
+  type: ClusterIP
+  ports:
+    - port: 80
+      targetPort: 80
+      protocol: TCP
+      name: http
+  selector:
+    app: imperio-crm
+    component: frontend
+
+---
+# --- Ingress ---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: imperio-crm-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    nginx.ingress.kubernetes.io/proxy-body-size: 100m
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  tls:
+    - hosts:
+        - crm.imperio.com.br
+      secretName: imperio-crm-tls
+  rules:
+    - host: crm.imperio.com.br
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: imperio-backend
+                port:
+                  number: 8080
+          - path: /ws
+            pathType: Prefix
+            backend:
+              service:
+                name: imperio-backend
+                port:
+                  number: 8080
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: imperio-frontend
+                port:
+                  number: 80
+
+---
+# --- Persistent Volume Claim for Uploads ---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: imperio-uploads-pvc
+  labels:
+    app: imperio-crm
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi

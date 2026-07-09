@@ -1,0 +1,53 @@
+spring:
+  datasource:
+    url: jdbc:tc:postgresql:16-alpine:///imperio_crm_test
+    driver-class-name: org.testcontainers.jdbc.ContainerDatabaseDriver
+    username: test
+    password: test
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  flyway:
+    enabled: false
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+  rabbitmq:
+    host: localhost
+    port: 5672
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+
+  ai:
+    openai:
+      api-key: test-key
+
+  mail:
+    host: localhost
+    port: 1025
+
+app:
+  jwt:
+    secret: dGVzdC1zZWNyZXQta2V5LWZvci1qd3QtdG9rZW4tZ2VuZXJhdGlvbg==
+  encryption:
+    secret-key: dGVzdC1lbmNyeXB0aW9uLXNlY3JldC1rZXktZm9yLXRlc3Rpbmc=
+
+logging:
+  level:
+    br.com.imperiosites: DEBUG
+    org.springframework.test: INFO
+    org.testcontainers: INFO
+    com.github.dockerjava: WARN

@@ -1,0 +1,47 @@
+{
+  "name": "imperio-crm",
+  "version": "1.0.0",
+  "description": "Império CRM - Enterprise Customer Relationship Management",
+  "private": true,
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test",
+    "lint": "ng lint",
+    "e2e": "ng e2e",
+    "cypress:open": "cypress open",
+    "cypress:run": "cypress run",
+    "playwright": "npx playwright test"
+  },
+  "dependencies": {
+    "@angular/animations": "^20.0.0",
+    "@angular/cdk": "^20.0.0",
+    "@angular/common": "^20.0.0",
+    "@angular/core": "^20.0.0",
+    "@angular/forms": "^20.0.0",
+    "@angular/material": "^20.0.0",
+    "@angular/material-luxon-adapter": "^20.0.0",
+    "@angular/platform-browser": "^20.0.0",
+    "@angular/pwa": "^20.0.0",
+    "@angular/router": "^20.0.0",
+    "@angular/service-worker": "^20.0.0",
+    "@swimlane/ngx-charts": "^20.0.0",
+    "angular-oauth2-oidc": "^17.0.0",
+    "luxon": "^3.4.0",
+    "rxjs": "~7.8.0",
+    "tailwindcss": "^4.0.0",
+    "tslib": "^2.6.0",
+    "zone.js": "~0.14.0"
+  },
+  "devDependencies": {
+    "@angular/cli": "^20.0.0",
+    "@angular/compiler-cli": "^20.0.0",
+    "@cypress/angular": "^14.0.0",
+    "@tailwindcss/postcss": "^4.0.0",
+    "cypress": "^14.0.0",
+    "playwright": "^1.50.0",
+    "typescript": "~5.7.0"
+  }
+}
